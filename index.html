@@ -2473,8 +2473,11 @@
   ITEM_DEFS.forEach(d => (d.subs || []).forEach(sub => { SUB_PARENT[sub.key] = d.key; }));
   function itemOn(items, def){ return !!(items && (items[def.key] || (def.subs || []).some(sub => items[sub.key]))); }
   // ---- full read-only ticket (complete order, mirrors the submit form layout) ----
+  // 表單上已經沒有的項目（舊項目、系統自動轉換的項目），沒勾就不顯示
+  const RO_HIDE_UNCHECKED = ['vacuum_guide','handwax_vac','implant_vac_romexis','romexis'];
   function renderItemRO(def, items){
     const checked = itemOn(items, def);
+    if(!checked && RO_HIDE_UNCHECKED.includes(def.key)) return '';
     const activeSubs = (def.subs || [])
       .filter(s => items[s.key])
       .map(s => s.text && items[s.text] ? `${esc(s.label)}：${esc(items[s.text])}` : esc(s.label));
@@ -5336,11 +5339,37 @@
           ${log ? `<div class="q-editlog">最後修改：${esc(log.editor || '')}・${new Date(log.ts).toLocaleString('zh-TW')}（共 ${r.editLog.length} 次）</div>` : ''}
         </div>
         <div class="rec-actions">
+          <button data-id="${r.id}" class="ghost viewBtn">檢視</button>
           <button data-id="${r.id}" class="editBtn">編輯</button>
         </div>`;
       listEl.appendChild(div);
     });
+    listEl.querySelectorAll('.viewBtn').forEach(b => b.addEventListener('click', () => showSenderViewModal(b.dataset.id)));
     listEl.querySelectorAll('.editBtn').forEach(b => b.addEventListener('click', () => startEditRecord(b.dataset.id)));
+  }
+  // 送單端：只檢視單子內容（不進入編輯模式）
+  function showSenderViewModal(id){
+    const rec = cachedRecords.find(x => x.id === id);
+    if(!rec) return;
+    const old = document.getElementById('senderViewModal'); if(old) old.remove();
+    const ov = document.createElement('div');
+    ov.className = 'modal-overlay'; ov.id = 'senderViewModal'; ov.style.display = 'flex'; ov.style.zIndex = 9000;
+    ov.innerHTML = `<div class="modal-box modal-box-wide">
+      <div class="modal-box-header">
+        <h3>檢視單子</h3>
+        <span class="modal-head-actions">
+          <button type="button" class="ghost" id="svEdit">編輯</button>
+          <button type="button" class="ghost" id="svClose">關閉</button>
+        </span>
+      </div>
+      <div class="sv-body">${buildFullOrderHTML(rec)}</div>
+    </div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.querySelector('#svClose').addEventListener('click', close);
+    ov.querySelector('#svEdit').addEventListener('click', () => { close(); startEditRecord(id); });
+    ov.addEventListener('click', e => { if(e.target === ov) close(); });
+    document.addEventListener('keydown', function esc_(e){ if(e.key === 'Escape'){ close(); document.removeEventListener('keydown', esc_); } });
   }
   function renderMySubmissions(){ // 資料更新時：刷新醫師選單、重跑上次查詢
     populateQueryDoctorSelect();
