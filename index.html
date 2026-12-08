@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>內部技工單 — 數位版</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>" />
@@ -680,6 +681,10 @@
   .join-dp-chk{ display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; color:#2E5AA8; background:#EEF3FB; border:1px solid #CFDCF2; padding:5px 10px; cursor:pointer; white-space:nowrap; }
   .join-dp-chk input{ width:auto !important; margin:0; }
   .badge-test{ display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; background:#3A3A3A; color:#fff; letter-spacing:1px; }
+  .lock-note{ display:inline-block; font-size:12.5px; color:#8A807C; background:#F3F1F0; padding:6px 10px; white-space:nowrap; }
+  .update-banner{ position:fixed; left:0; right:0; top:0; z-index:20000; display:none; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; padding:10px 16px; background:#2E5AA8; color:#fff; font-size:14.5px; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+  .update-banner button{ background:#fff; color:#2E5AA8; border:none; font-weight:700; padding:6px 16px; cursor:pointer; }
+  .update-banner .ub-later{ background:transparent; color:#DCE7F6; font-weight:400; text-decoration:underline; }
   .badge-ct{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; background:#E4E0F7; color:#4A3D99; }
   .dp-ct-chk{ display:inline-flex; align-items:center; gap:4px; margin-left:10px; font-weight:700; color:#4A3D99; cursor:pointer; white-space:nowrap; }
   .dp-ct-chk input{ width:auto !important; margin:0; }
@@ -2746,6 +2751,41 @@
   document.getElementById('f_receiveDate').value = todayISO();
 
   // 病歷號：純數字且不足 8 碼時前面補 0
+  // ---- 系統版本檢查：GitHub 上有新版時提示重新整理 ----
+  // 每次修改系統都要更新這個版本號
+  const APP_VERSION = '2026-12-08a';
+  (function setupVersionCheck(){
+    if(!/^https?:/.test(location.protocol)) return; // 本機檔案不檢查
+    const bar = document.createElement('div');
+    bar.className = 'update-banner'; bar.id = 'updateBanner';
+    bar.innerHTML = '<span>系統已更新為新版本，請重新整理以使用最新功能。</span><button type="button" id="ubReload">立即更新</button><button type="button" class="ub-later" id="ubLater">稍後</button>';
+    document.body.appendChild(bar);
+    let dismissedFor = null;
+    const formBusy = () => {
+      if(typeof currentEditingId !== 'undefined' && currentEditingId) return true;
+      const pt = document.getElementById('f_patient'), cn = document.getElementById('f_chartNo');
+      return !!((pt && pt.value.trim()) || (cn && cn.value.trim()));
+    };
+    async function check(){
+      try{
+        const res = await fetch(location.pathname + '?v=' + Date.now(), { cache:'no-store' });
+        if(!res.ok) return;
+        const m = (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+        if(!m || m[1] === APP_VERSION) return;
+        // 頁面在背景、也沒有填到一半的單 → 直接更新；否則顯示提示列
+        if(document.visibilityState === 'hidden' && !formBusy()){ location.reload(); return; }
+        if(dismissedFor !== m[1]){ bar.style.display = 'flex'; bar.dataset.ver = m[1]; }
+      }catch(e){ /* 網路不通時略過 */ }
+    }
+    bar.querySelector('#ubReload').addEventListener('click', () => {
+      if(formBusy() && !confirm('表單還有尚未送出的內容，重新整理後會清空。確定要更新嗎？')) return;
+      location.reload();
+    });
+    bar.querySelector('#ubLater').addEventListener('click', () => { dismissedFor = bar.dataset.ver; bar.style.display = 'none'; });
+    setTimeout(check, 30 * 1000);
+    setInterval(check, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') check(); });
+  })();
   // ---- 測試單：病歷號 99999999 ----
   // 只有管理者（16659）登入技師端時看得到；其他技師看不到；不列入統計、匯出，也不發 LINE
   const TEST_CHART_NO = '99999999';
@@ -4990,7 +5030,12 @@
     setSenderPanel('home');
   }
   document.getElementById('submitDoneOk').addEventListener('click', closeSubmitDone);
+  // 技師已接單（有負責人或狀態已不是未接單）→ 送單端不能再修改，只能由技師修改
+  function senderLocked(r){ return !!r && (!!r.assignedTo || ((r.status || 'pending') !== 'pending')); }
+  const SENDER_LOCK_MSG = '這張單技師已經接單，送單端無法再修改。\n如需修改，請聯絡負責的牙技師處理。';
   function startEditRecord(id){
+    const r0 = cachedRecords.find(x => x.id === id);
+    if(senderLocked(r0)){ alert(SENDER_LOCK_MSG); return; }
     setSenderPanel('home');
     loadRecord(id);
     currentEditingId = id;
@@ -5340,7 +5385,7 @@
         </div>
         <div class="rec-actions">
           <button data-id="${r.id}" class="ghost viewBtn">檢視</button>
-          <button data-id="${r.id}" class="editBtn">編輯</button>
+          ${senderLocked(r) ? '<span class="lock-note" title="技師已接單，如需修改請聯絡牙技師">已接單・請洽技師修改</span>' : `<button data-id="${r.id}" class="editBtn">編輯</button>`}
         </div>`;
       listEl.appendChild(div);
     });
@@ -5358,7 +5403,7 @@
       <div class="modal-box-header">
         <h3>檢視單子</h3>
         <span class="modal-head-actions">
-          <button type="button" class="ghost" id="svEdit">編輯</button>
+          ${senderLocked(rec) ? '<span class="lock-note">已接單・請洽技師修改</span>' : '<button type="button" class="ghost" id="svEdit">編輯</button>'}
           <button type="button" class="ghost" id="svClose">關閉</button>
         </span>
       </div>
@@ -5367,7 +5412,8 @@
     document.body.appendChild(ov);
     const close = () => ov.remove();
     ov.querySelector('#svClose').addEventListener('click', close);
-    ov.querySelector('#svEdit').addEventListener('click', () => { close(); startEditRecord(id); });
+    const svEdit = ov.querySelector('#svEdit');
+    if(svEdit) svEdit.addEventListener('click', () => { close(); startEditRecord(id); });
     ov.addEventListener('click', e => { if(e.target === ov) close(); });
     document.addEventListener('keydown', function esc_(e){ if(e.key === 'Escape'){ close(); document.removeEventListener('keydown', esc_); } });
   }
@@ -5481,6 +5527,7 @@
     if(currentEditingId){
       const original = cachedRecords.find(x => x.id === currentEditingId);
       if(!original){ alert('找不到原始資料，無法儲存修改'); return; }
+      if(currentEditReturnRole !== 'tech' && senderLocked(original)){ alert('在您修改的期間，技師已經接單了。\n送單端無法再儲存修改，請聯絡負責的牙技師處理。'); exitEditMode(); clearForm(); return; }
       const oi = original.items || {};
       if(oi.handwax_romexis !== undefined) data.items.handwax_romexis = oi.handwax_romexis;
       // 技師自己勾的疊 ROMEXIS 要保留；送單者勾的以這次表單為準
