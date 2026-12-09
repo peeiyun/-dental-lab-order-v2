@@ -693,7 +693,7 @@
   .notice-banner:hover{ background:#FFEDCC; border-color:#E8B25E; }
   .notice-banner .nb-icon svg{ width:26px; height:26px; color:#E08A00; display:block; }
   .notice-banner .nb-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-  .notice-banner .nb-text b{ font-size:15.5px; } .notice-banner .nb-text small{ font-size:12.5px; color:#8A6A2E; }
+  .notice-banner .nb-text b{ font-size:15.5px; } .notice-banner .nb-text small{ display:none; }
   .notice-banner .nb-go{ font-weight:700; white-space:nowrap; color:#B06A00; }
   .notice-card{ background:#fff; border:1px solid var(--line); padding:16px 20px; margin-bottom:12px; }
   .notice-card.pin{ border-left:5px solid #D9433A; }
@@ -2815,7 +2815,7 @@
   // 病歷號：純數字且不足 8 碼時前面補 0
   // ---- 系統版本檢查：GitHub 上有新版時提示重新整理 ----
   // 每次修改系統都要更新這個版本號
-  const APP_VERSION = '2026-12-09a';
+  const APP_VERSION = '2026-12-09b';
   (function setupVersionCheck(){
     if(!/^https?:/.test(location.protocol)) return; // 本機檔案不檢查
     const bar = document.createElement('div');
@@ -3297,7 +3297,6 @@
       if(el.classList.contains('sender-item')) el.classList.toggle('on', el.dataset.spanel === panel);
       else el.classList.toggle('panel-off', el.dataset.spanel !== panel);
     });
-    if(panel === 'notice' && typeof markNoticesRead === 'function') markNoticesRead();
     window.scrollTo({ top: 0 });
   }
   document.querySelectorAll('#submitView .sender-item').forEach(b => b.addEventListener('click', () => {
@@ -5782,8 +5781,9 @@
   }
   function fmtRange(n){ return `${n.start || '即日起'} ～ ${n.end || '未定'}`; }
   function renderSenderNotices(){
-    const live = liveNotices(), read = new Set(readNoticeKeys());
-    const unread = live.filter(n => !read.has(noticeKey(n)));
+    // 同一台平板會有不同人使用，所以不記「已讀」：公告期間內一直顯示提醒
+    const live = liveNotices(), read = new Set();
+    const unread = live;
     const badge = document.getElementById('noticeBadge');
     if(badge){ badge.textContent = unread.length; badge.style.display = unread.length ? '' : 'none'; }
     const banner = document.getElementById('noticeBanner');
@@ -5791,13 +5791,13 @@
       const top = unread[0];
       if(top){
         banner.style.display = '';
-        document.getElementById('noticeBannerTitle').textContent = (unread.length > 1 ? `有 ${unread.length} 則新公告：` : '新公告：') + top.title;
-        document.getElementById('noticeBannerSub').textContent = '公告期間 ' + fmtRange(top);
+        document.getElementById('noticeBannerTitle').textContent = (unread.length > 1 ? `有 ${unread.length} 則公告：` : '公告：') + top.title;
+        document.getElementById('noticeBannerSub').textContent = '';
       }else banner.style.display = 'none';
     }
     const list = document.getElementById('noticeList');
-    if(list) list.innerHTML = live.length ? live.map(n => `<article class="notice-card${n.pinned ? ' pin' : ''}${read.has(noticeKey(n)) ? '' : ' unread'}">
-        <h4>${n.pinned ? '<span class="nc-tag pin">重要</span>' : ''}${read.has(noticeKey(n)) ? '' : '<span class="nc-tag new">NEW</span>'}${esc(n.title || '(無標題)')}</h4>
+    if(list) list.innerHTML = live.length ? live.map(n => `<article class="notice-card${n.pinned ? ' pin' : ''}">
+        <h4>${n.pinned ? '<span class="nc-tag pin">重要</span>' : ''}${esc(n.title || '(無標題)')}</h4>
         <div class="nc-meta">公告期間 ${esc(fmtRange(n))}${n.by ? '　・　' + esc(n.by) : ''}</div>
         <div class="nc-body">${esc(n.content || '')}</div></article>`).join('')
       : '<div class="rec-empty">目前沒有公告</div>';
