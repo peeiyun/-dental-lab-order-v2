@@ -685,6 +685,36 @@
   .update-banner{ position:fixed; left:0; right:0; top:0; z-index:20000; display:none; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; padding:10px 16px; background:#2E5AA8; color:#fff; font-size:14.5px; box-shadow:0 2px 10px rgba(0,0,0,.15); }
   .update-banner button{ background:#fff; color:#2E5AA8; border:none; font-weight:700; padding:6px 16px; cursor:pointer; }
   .update-banner .ub-later{ background:transparent; color:#DCE7F6; font-weight:400; text-decoration:underline; }
+  .notice-badge{ font-style:normal; font-size:11px; font-weight:800; min-width:20px; text-align:center; padding:1px 6px; background:#D9433A; color:#fff; border-radius:999px; animation:nbPulse 1.6s ease-in-out infinite; }
+  @keyframes nbPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(217,67,58,.55); } 50%{ box-shadow:0 0 0 6px rgba(217,67,58,0); } }
+  body.side-collapsed .notice-item{ position:relative; }
+  body.side-collapsed .notice-badge{ display:inline-block !important; position:absolute; top:4px; right:4px; min-width:16px; padding:0 4px; font-size:10px; }
+  .notice-banner{ display:flex; align-items:center; gap:14px; width:100%; text-align:left; margin:0 0 16px; padding:14px 18px; background:#FFF4E0; border:1px solid #F1C47A; border-left:6px solid #E08A00; color:#5A3B00; cursor:pointer; font-size:14px; }
+  .notice-banner:hover{ background:#FFEDCC; border-color:#E8B25E; }
+  .notice-banner .nb-icon svg{ width:26px; height:26px; color:#E08A00; display:block; }
+  .notice-banner .nb-text{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .notice-banner .nb-text b{ font-size:15.5px; } .notice-banner .nb-text small{ font-size:12.5px; color:#8A6A2E; }
+  .notice-banner .nb-go{ font-weight:700; white-space:nowrap; color:#B06A00; }
+  .notice-card{ background:#fff; border:1px solid var(--line); padding:16px 20px; margin-bottom:12px; }
+  .notice-card.pin{ border-left:5px solid #D9433A; }
+  .notice-card.unread{ box-shadow:0 0 0 2px #F1C47A inset; }
+  .notice-card h4{ margin:0 0 6px; font-size:17px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .notice-card .nc-meta{ font-size:12.5px; color:var(--muted); margin-bottom:10px; }
+  .notice-card .nc-body{ font-size:14.5px; line-height:1.75; white-space:pre-wrap; word-break:break-word; }
+  .nc-tag{ font-size:11px; font-weight:700; padding:2px 8px; }
+  .nc-tag.new{ background:#D9433A; color:#fff; } .nc-tag.pin{ background:#FCEAE7; color:#B03A30; }
+  .nc-tag.live{ background:#E3F4EE; color:#1F6653; } .nc-tag.soon{ background:#EEF3FB; color:#2E5AA8; } .nc-tag.over{ background:#EFEAE8; color:#6F6662; }
+  .na-form{ display:flex; flex-direction:column; gap:6px; background:#FAF6F5; border:1px solid var(--line); padding:16px 18px; margin:10px 0 18px; }
+  .na-form label{ font-size:12.5px; font-weight:700; color:var(--muted); margin-top:6px; }
+  .na-form textarea{ resize:vertical; font:inherit; }
+  .na-form input[type="text"], .na-form input[type="date"], .na-form textarea{ box-sizing:border-box; width:100%; padding:10px 12px; border:1px solid var(--line); background:#fff; font-size:14.5px; line-height:1.6; }
+  .na-form input[type="date"]{ width:180px; }
+  .na-dates{ display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap; }
+  .na-dates > div{ display:flex; flex-direction:column; gap:4px; }
+  .na-pin{ display:inline-flex !important; align-items:center; gap:6px; margin:0 0 6px !important; color:#B03A30 !important; cursor:pointer; }
+  .na-pin input{ width:auto !important; margin:0; }
+  .na-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:10px; }
+  .notice-card .nc-actions{ display:flex; gap:8px; margin-top:12px; }
   .badge-ct{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; background:#E4E0F7; color:#4A3D99; }
   .dp-ct-chk{ display:inline-flex; align-items:center; gap:4px; margin-left:10px; font-weight:700; color:#4A3D99; cursor:pointer; white-space:nowrap; }
   .dp-ct-chk input{ width:auto !important; margin:0; }
@@ -1496,8 +1526,14 @@
     <button type="button" class="side-item sender-item on" data-spanel="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>首頁・填寫技工單</span></button>
     <button type="button" class="side-item sender-item" data-spanel="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>查詢已送出的單</span></button>
     <button type="button" class="side-item sender-item" data-spanel="line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5c0 4.1-4 7.5-9 7.5-1 0-2-.1-2.9-.4L5 20l1-3.4C4.2 15.2 3 13.5 3 11.5 3 7.4 7 4 12 4s9 3.4 9 7.5z"/></svg><span>綁定 LINE 通知</span></button>
+    <button type="button" class="side-item sender-item notice-item" data-spanel="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>最新公告</span><em class="notice-badge" id="noticeBadge" style="display:none"></em></button>
   </nav>
   <main class="tech-main sender-main">
+  <button type="button" class="notice-banner" id="noticeBanner" data-spanel="home" style="display:none">
+    <span class="nb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
+    <span class="nb-text"><b id="noticeBannerTitle"></b><small id="noticeBannerSub"></small></span>
+    <span class="nb-go">查看公告 ›</span>
+  </button>
   <div class="sheet" id="sheet" data-spanel="home">
     <div class="stub">
       <div>
@@ -1803,6 +1839,10 @@
     <div id="queryResultInfo" class="q-result-info"></div>
     <div id="queryResults"></div>
   </div>
+  <div class="records notice-page panel-off" data-spanel="notice">
+    <h3>最新公告</h3>
+    <div id="noticeList"></div>
+  </div>
   <div class="records line-bind" data-spanel="line">
     <h3>綁定 LINE 通知</h3>
     <p class="lb-intro">綁定後，您送出的技工單完成時，會直接用 LINE 通知您。每個人只需要綁定一次。</p>
@@ -1869,7 +1909,7 @@
       <button type="button" class="side-subitem" data-dpf="none"><span>尚未選擇情形</span><em data-dpc="none"></em></button>
       <button type="button" class="side-subitem" data-dpf="I"><span>I. 已有CT板</span><em data-dpc="I"></em></button>
       <button type="button" class="side-subitem" data-dpf="II"><span>II. 需蠟型設計</span><em data-dpc="II"></em></button>
-    </div><button type="button" class="side-item" data-panel="orders" data-filter="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>已完成</span><em class="side-count" data-count="done"></em></button><button type="button" class="side-item" data-panel="history" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>歷史紀錄</span><em class="side-count" data-count="history"></em></button><button type="button" class="side-item" data-panel="stats" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg><span>統計分析</span><em class="side-count" data-count="stats"></em></button><button type="button" class="side-item" data-panel="quota" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-3"/></svg><span>額度監控</span><em class="side-count" data-count="quota"></em></button>
+    </div><button type="button" class="side-item" data-panel="orders" data-filter="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>已完成</span><em class="side-count" data-count="done"></em></button><button type="button" class="side-item" data-panel="history" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>歷史紀錄</span><em class="side-count" data-count="history"></em></button><button type="button" class="side-item" data-panel="stats" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg><span>統計分析</span><em class="side-count" data-count="stats"></em></button><button type="button" class="side-item" data-panel="quota" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-3"/></svg><span>額度監控</span><em class="side-count" data-count="quota"></em></button><button type="button" class="side-item" data-panel="notice" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>公告管理</span><em class="side-count" data-count="notice"></em></button>
   </nav>
   <main class="tech-main">
   <div class="tech-identity-bar" id="techIdentityBar">
@@ -2064,6 +2104,27 @@
     </details>
   </div>
 
+  <div class="records notice-admin" data-panel="notice">
+    <h3>公告管理</h3>
+    <p class="mini-note">公告會在「起始日」到「結束日」之間顯示在送單端的「最新公告」，並在送單首頁出現提醒。</p>
+    <form class="na-form" id="noticeForm" autocomplete="off">
+      <input type="hidden" id="na_id" />
+      <label for="na_title">標題</label>
+      <input id="na_title" type="text" maxlength="60" placeholder="例如：12/25 技工室盤點，暫停收件一天" />
+      <label for="na_content">內容</label>
+      <textarea id="na_content" rows="5" placeholder="公告內容，可以換行"></textarea>
+      <div class="na-dates">
+        <div><label for="na_start">起始日</label><input id="na_start" type="date" /></div>
+        <div><label for="na_end">結束日</label><input id="na_end" type="date" /></div>
+        <label class="na-pin"><input id="na_pin" type="checkbox" /> 重要（置頂、紅色標示）</label>
+      </div>
+      <div class="na-actions">
+        <button type="button" class="ghost" id="na_cancel" style="display:none">取消編輯</button>
+        <button type="submit" class="primary" id="na_save">發布公告</button>
+      </div>
+    </form>
+    <div id="noticeAdminList"></div>
+  </div>
   <div class="records collapsible-block" data-panel="quota">
     <details class="quota-details">
       <summary>額度監控 <span class="count" id="quotaPctSummary">—</span></summary>
@@ -2381,6 +2442,7 @@
   function onRoleActivated(role){
     startOrdersListener(); // one shared real-time listener drives both views
     startHolidayListener();
+    startNoticeListener();
     if(role === 'tech'){
       setTimeout(() => setTechPanel(techPanel, currentFilter), 0);
       initTechIdentity();
@@ -2753,7 +2815,7 @@
   // 病歷號：純數字且不足 8 碼時前面補 0
   // ---- 系統版本檢查：GitHub 上有新版時提示重新整理 ----
   // 每次修改系統都要更新這個版本號
-  const APP_VERSION = '2026-12-08a';
+  const APP_VERSION = '2026-12-09a';
   (function setupVersionCheck(){
     if(!/^https?:/.test(location.protocol)) return; // 本機檔案不檢查
     const bar = document.createElement('div');
@@ -3235,6 +3297,7 @@
       if(el.classList.contains('sender-item')) el.classList.toggle('on', el.dataset.spanel === panel);
       else el.classList.toggle('panel-off', el.dataset.spanel !== panel);
     });
+    if(panel === 'notice' && typeof markNoticesRead === 'function') markNoticesRead();
     window.scrollTo({ top: 0 });
   }
   document.querySelectorAll('#submitView .sender-item').forEach(b => b.addEventListener('click', () => {
@@ -5702,6 +5765,119 @@
   let lastKnownSeenTs = null;
   let ordersListenerStarted = false;
 
+  // ---- 公告（存在 settings/announcements）----
+  const noticeDoc = () => db.collection('settings').doc('announcements');
+  let notices = [];
+  function noticeState(n, today){
+    today = today || todayISO();
+    if(n.start && today < n.start) return 'soon';
+    if(n.end && today > n.end) return 'over';
+    return 'live';
+  }
+  function noticeKey(n){ return n.id + '@' + (n.updatedAt || n.createdAt || 0); }
+  function readNoticeKeys(){ try{ return JSON.parse(localStorage.getItem('noticeRead') || '[]'); }catch(e){ return []; } }
+  function liveNotices(){
+    return notices.filter(n => noticeState(n) === 'live')
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.start || '').localeCompare(a.start || '') || (b.createdAt || 0) - (a.createdAt || 0));
+  }
+  function fmtRange(n){ return `${n.start || '即日起'} ～ ${n.end || '未定'}`; }
+  function renderSenderNotices(){
+    const live = liveNotices(), read = new Set(readNoticeKeys());
+    const unread = live.filter(n => !read.has(noticeKey(n)));
+    const badge = document.getElementById('noticeBadge');
+    if(badge){ badge.textContent = unread.length; badge.style.display = unread.length ? '' : 'none'; }
+    const banner = document.getElementById('noticeBanner');
+    if(banner){
+      const top = unread[0];
+      if(top){
+        banner.style.display = '';
+        document.getElementById('noticeBannerTitle').textContent = (unread.length > 1 ? `有 ${unread.length} 則新公告：` : '新公告：') + top.title;
+        document.getElementById('noticeBannerSub').textContent = '公告期間 ' + fmtRange(top);
+      }else banner.style.display = 'none';
+    }
+    const list = document.getElementById('noticeList');
+    if(list) list.innerHTML = live.length ? live.map(n => `<article class="notice-card${n.pinned ? ' pin' : ''}${read.has(noticeKey(n)) ? '' : ' unread'}">
+        <h4>${n.pinned ? '<span class="nc-tag pin">重要</span>' : ''}${read.has(noticeKey(n)) ? '' : '<span class="nc-tag new">NEW</span>'}${esc(n.title || '(無標題)')}</h4>
+        <div class="nc-meta">公告期間 ${esc(fmtRange(n))}${n.by ? '　・　' + esc(n.by) : ''}</div>
+        <div class="nc-body">${esc(n.content || '')}</div></article>`).join('')
+      : '<div class="rec-empty">目前沒有公告</div>';
+  }
+  function markNoticesRead(){
+    const keys = new Set(readNoticeKeys());
+    liveNotices().forEach(n => keys.add(noticeKey(n)));
+    try{ localStorage.setItem('noticeRead', JSON.stringify(Array.from(keys).slice(-200))); }catch(e){}
+    setTimeout(renderSenderNotices, 1500); // 先讓 NEW 標籤停留一下再拿掉
+  }
+  function renderNoticeAdmin(){
+    const cnt = document.querySelector('#techView .side-count[data-count="notice"]');
+    const liveN = notices.filter(n => noticeState(n) === 'live').length;
+    if(cnt) cnt.textContent = liveN || '';
+    const box = document.getElementById('noticeAdminList');
+    if(!box) return;
+    const label = { live:'公告中', soon:'尚未開始', over:'已結束' };
+    const order = { live:0, soon:1, over:2 };
+    const list = notices.slice().sort((a, b) => order[noticeState(a)] - order[noticeState(b)] || (b.start || '').localeCompare(a.start || ''));
+    box.innerHTML = list.length ? list.map(n => { const st = noticeState(n); return `<article class="notice-card${n.pinned ? ' pin' : ''}">
+        <h4><span class="nc-tag ${st}">${label[st]}</span>${n.pinned ? '<span class="nc-tag pin">重要</span>' : ''}${esc(n.title || '(無標題)')}</h4>
+        <div class="nc-meta">公告期間 ${esc(fmtRange(n))}${n.by ? '　・　' + esc(n.by) : ''}</div>
+        <div class="nc-body">${esc(n.content || '')}</div>
+        <div class="nc-actions"><button type="button" class="ghost naEdit" data-id="${n.id}">編輯</button>${st !== 'over' ? `<button type="button" class="ghost naEnd" data-id="${n.id}">立即結束</button>` : ''}<button type="button" class="danger-ghost naDel" data-id="${n.id}">刪除</button></div>
+      </article>`; }).join('') : '<div class="rec-empty">還沒有公告</div>';
+    box.querySelectorAll('.naEdit').forEach(b => b.addEventListener('click', () => fillNoticeForm(notices.find(n => n.id === b.dataset.id))));
+    box.querySelectorAll('.naDel').forEach(b => b.addEventListener('click', () => {
+      const n = notices.find(x => x.id === b.dataset.id);
+      if(n && confirm(`確定要刪除公告「${n.title}」嗎？`)) saveNotices(notices.filter(x => x.id !== n.id));
+    }));
+    box.querySelectorAll('.naEnd').forEach(b => b.addEventListener('click', () => {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yd = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+      saveNotices(notices.map(x => x.id === b.dataset.id ? Object.assign({}, x, { end: yd, updatedAt: Date.now() }) : x));
+    }));
+  }
+  function fillNoticeForm(n){
+    document.getElementById('na_id').value = n ? n.id : '';
+    document.getElementById('na_title').value = n ? (n.title || '') : '';
+    document.getElementById('na_content').value = n ? (n.content || '') : '';
+    document.getElementById('na_start').value = n ? (n.start || '') : todayISO();
+    document.getElementById('na_end').value = n ? (n.end || '') : '';
+    document.getElementById('na_pin').checked = !!(n && n.pinned);
+    document.getElementById('na_save').textContent = n ? '儲存修改' : '發布公告';
+    document.getElementById('na_cancel').style.display = n ? '' : 'none';
+    if(n) document.getElementById('noticeForm').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  async function saveNotices(next){
+    try{ await noticeDoc().set({ items: next }); notices = next; renderNoticeAdmin(); renderSenderNotices(); return true; }
+    catch(e){ console.error(e); alert('公告儲存失敗：請確認已用牙技師帳號登入，且網路連線正常。'); return false; }
+  }
+  document.getElementById('noticeForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('na_id').value;
+    const title = document.getElementById('na_title').value.trim();
+    const content = document.getElementById('na_content').value.trim();
+    const start = document.getElementById('na_start').value, end = document.getElementById('na_end').value;
+    if(!title){ alert('請填寫公告標題'); return; }
+    if(start && end && end < start){ alert('結束日不能早於起始日'); return; }
+    const now = Date.now();
+    const base = { title, content, start, end, pinned: document.getElementById('na_pin').checked, by: currentTechIdentity || '', updatedAt: now };
+    const next = id ? notices.map(n => n.id === id ? Object.assign({}, n, base) : n)
+                    : notices.concat([Object.assign({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), createdAt: now }, base)]);
+    if(await saveNotices(next)) fillNoticeForm(null);
+  });
+  document.getElementById('na_cancel').addEventListener('click', () => fillNoticeForm(null));
+  document.getElementById('noticeBanner').addEventListener('click', () => setSenderPanel('notice'));
+  let noticeListenerStarted = false;
+  function startNoticeListener(){
+    if(noticeListenerStarted) return;
+    noticeListenerStarted = true;
+    noticeDoc().onSnapshot(snap => {
+      const data = snap.exists ? (snap.data() || {}) : {};
+      notices = Array.isArray(data.items) ? data.items : [];
+      renderSenderNotices(); renderNoticeAdmin();
+    }, err => console.error('公告讀取失敗', err));
+    if(!document.getElementById('na_start').value) fillNoticeForm(null);
+    // 跨日時重新判斷公告期間
+    setInterval(() => { renderSenderNotices(); renderNoticeAdmin(); }, 10 * 60 * 1000);
+  }
   function startHolidayListener(){
     settingsDoc().onSnapshot(snap => {
       const data = snap.exists ? (snap.data() || {}) : {};
