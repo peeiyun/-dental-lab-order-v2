@@ -715,6 +715,9 @@
   .na-pin input{ width:auto !important; margin:0; }
   .na-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:10px; }
   .notice-card .nc-actions{ display:flex; gap:8px; margin-top:12px; }
+  .side-version{ margin-top:auto; padding:14px 20px 12px; font-size:11.5px; color:#A39A96; letter-spacing:.3px; }
+  body.side-collapsed .side-version{ display:none; }
+  @media (max-width: 900px){ .side-version{ display:none; } }
   .badge-ct{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; background:#E4E0F7; color:#4A3D99; }
   .dp-ct-chk{ display:inline-flex; align-items:center; gap:4px; margin-left:10px; font-weight:700; color:#4A3D99; cursor:pointer; white-space:nowrap; }
   .dp-ct-chk input{ width:auto !important; margin:0; }
@@ -1527,6 +1530,7 @@
     <button type="button" class="side-item sender-item" data-spanel="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>查詢已送出的單</span></button>
     <button type="button" class="side-item sender-item" data-spanel="line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5c0 4.1-4 7.5-9 7.5-1 0-2-.1-2.9-.4L5 20l1-3.4C4.2 15.2 3 13.5 3 11.5 3 7.4 7 4 12 4s9 3.4 9 7.5z"/></svg><span>綁定 LINE 通知</span></button>
     <button type="button" class="side-item sender-item notice-item" data-spanel="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>最新公告</span><em class="notice-badge" id="noticeBadge" style="display:none"></em></button>
+      <div class="side-version">版本 <span class="app-ver"></span></div>
   </nav>
   <main class="tech-main sender-main">
   <button type="button" class="notice-banner" id="noticeBanner" data-spanel="home" style="display:none">
@@ -1910,6 +1914,7 @@
       <button type="button" class="side-subitem" data-dpf="I"><span>I. 已有CT板</span><em data-dpc="I"></em></button>
       <button type="button" class="side-subitem" data-dpf="II"><span>II. 需蠟型設計</span><em data-dpc="II"></em></button>
     </div><button type="button" class="side-item" data-panel="orders" data-filter="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>已完成</span><em class="side-count" data-count="done"></em></button><button type="button" class="side-item" data-panel="history" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>歷史紀錄</span><em class="side-count" data-count="history"></em></button><button type="button" class="side-item" data-panel="stats" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></svg><span>統計分析</span><em class="side-count" data-count="stats"></em></button><button type="button" class="side-item" data-panel="quota" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-3"/></svg><span>額度監控</span><em class="side-count" data-count="quota"></em></button><button type="button" class="side-item" data-panel="notice" data-filter=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>公告管理</span><em class="side-count" data-count="notice"></em></button>
+      <div class="side-version">版本 <span class="app-ver"></span></div>
   </nav>
   <main class="tech-main">
   <div class="tech-identity-bar" id="techIdentityBar">
@@ -2815,7 +2820,8 @@
   // 病歷號：純數字且不足 8 碼時前面補 0
   // ---- 系統版本檢查：GitHub 上有新版時提示重新整理 ----
   // 每次修改系統都要更新這個版本號
-  const APP_VERSION = '2026-12-10b';
+  const APP_VERSION = '2026-12-10c';
+  document.querySelectorAll('.app-ver').forEach(e => { e.textContent = APP_VERSION; });
   (function setupVersionCheck(){
     if(!/^https?:/.test(location.protocol)) return; // 本機檔案不檢查
     const bar = document.createElement('div');
