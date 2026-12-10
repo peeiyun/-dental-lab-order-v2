@@ -2569,7 +2569,7 @@
       </div>`;
   }
   function renderHeaderRO(r){
-    const rows = [['患者', r.patient], ['收件日', r.receiveDate], ['登記者', r.registrar], ['醫師', r.doctor], ['約診日', r.apptDate], ['病歷號碼', r.chartNo]];
+    const rows = [['患者', r.patient], ['收件日', r.receiveDate], ['登記者', r.registrar], ['醫師', doctorText(r)], ['約診日', r.apptDate], ['病歷號碼', r.chartNo]];
     return `<div class="grid-header ro-grid">${rows.map(([label,val]) =>
       `<div class="cell"><label>${label}</label><div class="ro-val">${esc(val || '-')}</div></div>`).join('')}</div>`;
   }
@@ -2728,7 +2728,7 @@
     return `<div class="section edit-log-section"><h2>修改紀錄</h2>${rows}</div>`;
   }
   function subLineText(r){
-    return `收件日 ${r.receiveDate || '-'} ・ 醫師 ${r.doctor || '-'} ・ 送出於 ${new Date(r.ts).toLocaleString('zh-TW')}`
+    return `收件日 ${r.receiveDate || '-'} ・ 醫師 ${doctorText(r)} ・ 送出於 ${new Date(r.ts).toLocaleString('zh-TW')}`
       + (r.completedDate ? ` ・ 完成日 ${r.completedDate}` : '')
       + (r.techNote ? ` ・ 備註：${r.techNote}` : '');
   }
@@ -2815,7 +2815,7 @@
   // 病歷號：純數字且不足 8 碼時前面補 0
   // ---- 系統版本檢查：GitHub 上有新版時提示重新整理 ----
   // 每次修改系統都要更新這個版本號
-  const APP_VERSION = '2026-12-09b';
+  const APP_VERSION = '2026-12-10b';
   (function setupVersionCheck(){
     if(!/^https?:/.test(location.protocol)) return; // 本機檔案不檢查
     const bar = document.createElement('div');
@@ -2854,6 +2854,12 @@
   function isTestRecord(r){ return !!r && normalizeChartNo(r.chartNo || '') === TEST_CHART_NO; }
   function isAdminUser(){ return !!(authUser && authUser.email && authUser.email.toLowerCase().startsWith('16659@')); }
   function testBadgeHTML(r){ return isTestRecord(r) ? '<span class="badge-test">測試</span>' : ''; }
+  // 醫師＋數位規劃「搭配 DR.」一起顯示
+  function doctorText(r){
+    const d = (r && r.doctor) || '-';
+    const w = r && r.items && String(r.items.dp_with_dr || '').trim();
+    return w && w !== d ? `${d}・搭配 ${w}` : d;
+  }
   function normalizeChartNo(v){
     const t = String(v || '').trim();
     return (/^\d{1,8}$/.test(t)) ? t.padStart(8, '0') : t;
@@ -3989,7 +3995,7 @@
       const due = r.items && r.items.dueDate ? r.items.dueDate.slice(5).replace('-', '/') : '';
       return `<button type="button" class="dp-mini ${assigneeColorClass(r)}" data-id="${r.id}" title="點開看詳情、改階段、交接">
           <span class="dpm-l1"><b>${esc(r.patient || '(未填患者)')}</b>${due ? `<span class="dpm-due">完成 ${esc(due)}</span>` : ''}</span>
-          <span class="dpm-l2">${esc(r.doctor || '-')}・${r.assignedTo ? esc(r.assignedTo) : '未指派'}</span>
+          <span class="dpm-l2">${esc(doctorText(r))}・${r.assignedTo ? esc(r.assignedTo) : '未指派'}</span>
           ${badges ? `<span class="dpm-badges">${badges}</span>` : ''}
         </button>`;
     };
@@ -4020,7 +4026,7 @@
             ${dueDateBadgeHTML(r)}
           </div>
           <div class="dp-card-title">${esc(r.patient || '(未填患者)')}</div>
-          <div class="dp-card-sub">病歷號 ${esc(r.chartNo || '-')}<br>醫師 ${esc(r.doctor || '-')}</div>
+          <div class="dp-card-sub">病歷號 ${esc(r.chartNo || '-')}<br>醫師 ${esc(doctorText(r))}</div>
           <div class="dp-card-actions dp-card-assign"><span>負責人</span>${assigneeSelectHTML(r)}</div>
           <div class="dp-card-actions">${stageSel}<button type="button" class="ghost dpOpenBtn" data-id="${r.id}">詳情</button></div>
           <div class="dp-card-actions dp-card-del"><button type="button" class="danger-ghost dpDelBtn" data-id="${r.id}">刪除</button></div>
@@ -4076,7 +4082,7 @@
           h ? `<span class="badge-handoff">${h.to === currentTechIdentity ? '待你接手' : '等' + esc(h.to) + '接手'}</span>` : '',
           r.dpRomexis ? '<span class="badge-model">疊ROMEXIS</span>' : '', r.modelReady ? '<span class="badge-model">模型好</span>' : '',
           r.fromBiteRimId ? '<span class="badge-wax">咬合蠟堤轉入</span>' : ''].join('');
-        return `<tr class="dpt-row" data-id="${r.id}"><td class="dpt-name">${esc(r.patient || '(未填患者)')}</td><td>${esc(r.chartNo || '-')}</td><td>${esc(r.doctor || '-')}</td>
+        return `<tr class="dpt-row" data-id="${r.id}"><td class="dpt-name">${esc(r.patient || '(未填患者)')}</td><td>${esc(r.chartNo || '-')}</td><td>${esc(doctorText(r))}</td>
           <td>${r.dpStage ? esc(stepLabelOf(r, r.dpStage)) : '—'}</td><td>${who}</td><td class="dpt-due${due && due < today ? ' over' : ''}">${esc(due)}</td><td class="dpt-tags">${tags}</td></tr>`;
       };
       return `<div class="dp-table-wrap"><table class="dp-table"><thead><tr><th>患者</th><th>病歷號</th><th>醫師</th><th>目前步驟</th><th>負責人</th><th>完成日</th><th>標記</th></tr></thead><tbody>`
@@ -4147,7 +4153,7 @@
       return `<div class="fu-row ${lvl}" data-id="${r.id}">
           <div class="fu-days"><b>${days}</b><span>天</span>${days > 14 ? '<em>逾期</em>' : ''}</div>
           <div class="fu-main">
-            <div class="fu-name">${esc(r.patient || '(未填患者)')}<span>病歷號 ${esc(r.chartNo || '-')}・${esc(r.doctor || '-')}・${r.assignedTo ? esc(r.assignedTo) : '未指派'}</span></div>
+            <div class="fu-name">${esc(r.patient || '(未填患者)')}<span>病歷號 ${esc(r.chartNo || '-')}・${esc(doctorText(r))}・${r.assignedTo ? esc(r.assignedTo) : '未指派'}</span></div>
             <div class="fu-stage">目前：${esc(stage)}　<span class="fu-wait">待約：${esc(waitFor)}</span>${r.dpHasCT ? '　<span class="badge-ct">有CT</span>' : ''}${r.dpRomexis ? '　<span class="badge-model">已疊 ROMEXIS</span>' : ''}</div>
             <div class="fu-last">${last ? `最近聯絡：${new Date(last.ts).getMonth()+1}/${new Date(last.ts).getDate()} ${esc(last.by || '')}－${esc(last.text)}${logs.length > 1 ? `<button type="button" class="fu-more" data-id="${r.id}">共 ${logs.length} 筆</button>` : ''}` : '<span class="fu-none">尚無聯絡紀錄</span>'}</div>
             <div class="fu-log-all" id="fuLog_${r.id}" style="display:none;">${logs.slice().reverse().map(l =>
@@ -4447,6 +4453,7 @@
       '患者': r.patient || '',
       '病歷號碼': r.chartNo || '',
       '醫師': r.doctor || '',
+      '搭配醫師': (r.items && r.items.dp_with_dr) || '',
       '登記者': r.registrar || '',
       '收件日': r.receiveDate || '',
       '轉單紀錄': (Array.isArray(r.assignLog) ? r.assignLog : [])
@@ -4876,7 +4883,7 @@
         return calApptChipHTML(a).replace('</div>', ` <span class="cal-day-sub">病歷號 ${esc(r.chartNo || '-')}・${esc(r.doctor || '-')}</span></div>`);
       }).join(''))
       + sec(`須完成（${data.orders.length}）`, data.orders.map(r =>
-        calOrderChipHTML(r).replace(/<\/div>$/, ` <span class="cal-day-sub">病歷號 ${esc(r.chartNo || '-')}・${esc(r.doctor || '-')}${r.assignedTo ? '・' + esc(r.assignedTo) : '・未指派'}</span></div>`)
+        calOrderChipHTML(r).replace(/<\/div>$/, ` <span class="cal-day-sub">病歷號 ${esc(r.chartNo || '-')}・${esc(doctorText(r))}${r.assignedTo ? '・' + esc(r.assignedTo) : '・未指派'}</span></div>`)
       ).join(''));
     body.querySelectorAll('.cal-chip').forEach(chip => {
       chip.addEventListener('click', () => {
@@ -5439,7 +5446,7 @@
           ${r.rush ? '<span class="badge-rush">急件</span>' : ''}
           <b>${esc(r.patient || '(未填患者)')}</b> ・ 病歷號 ${esc(r.chartNo || '-')}
           ${items ? ` ・ ${esc(items)}` : ''}
-          <div class="sub">${esc(`收件日 ${r.receiveDate || '-'} ・ 醫師 ${r.doctor || '-'}`
+          <div class="sub">${esc(`收件日 ${r.receiveDate || '-'} ・ 醫師 ${doctorText(r)}`
             + (due ? ` ・ 完成日 ${due}` : '')
             + (r.completedDate ? ` ・ 實際完成 ${r.completedDate}` : '')
             + (r.assignedTo ? ` ・ 牙技師 ${r.assignedTo}` : ''))}</div>
