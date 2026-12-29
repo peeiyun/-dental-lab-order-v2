@@ -439,30 +439,30 @@
   .due-wrap{ position:relative; display:inline-block; }
   .gov-warn{ font-size:12.5px; font-weight:700; color:#8A4B00; background:#FFF4E0; border:1px solid #F1C47A; padding:8px 12px; margin:0 0 12px; }
   .due-date-input{ width:170px; cursor:pointer; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A807C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") no-repeat right 10px center; padding-right:34px !important; }
-  .due-picker{ position:absolute; z-index:500; top:calc(100% - 6px); left:0; width:330px; background:#fff; border:1px solid #CFC5C1; box-shadow:0 8px 24px rgba(0,0,0,.14); padding:12px 12px 10px; font-size:13.5px; }
+  .due-picker{ position:fixed; z-index:15000; width:280px; background:#fff; border:1px solid #CFC5C1; box-shadow:0 8px 24px rgba(0,0,0,.16); padding:10px 10px 8px; font-size:13px; }
   .due-picker[hidden]{ display:none; }
   .dp-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .dp-head b{ font-size:15px; }
-  .dp-head button{ background:none; border:1px solid var(--line); width:34px; height:30px; padding:0; font-size:16px; cursor:pointer; color:var(--ink); }
+  .dp-head b{ font-size:14px; }
+  .dp-head button{ background:none; border:1px solid var(--line); width:30px; height:26px; padding:0; font-size:15px; cursor:pointer; color:var(--ink); }
   .dp-grid{ display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; }
-  .dp-wd{ text-align:center; font-size:12px; color:var(--muted); padding:4px 0; font-weight:700; }
+  .dp-wd{ text-align:center; font-size:11.5px; color:var(--muted); padding:2px 0; font-weight:700; }
   .dp-wd.we{ color:#D23B30; }
-  .dp-day{ position:relative; height:40px; border:1px solid transparent; background:none; cursor:pointer; font-size:14px; color:var(--ink); padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; }
+  .dp-day{ position:relative; height:32px; border:1px solid transparent; background:none; cursor:pointer; font-size:13px; color:var(--ink); padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; }
   .dp-day:hover{ background:#F6EFED; }
   .dp-day.other{ color:#C6BEBB; }
   .dp-day.off{ color:#D23B30; font-weight:700; }
   .dp-day.other.off{ color:#EBA9A3; }
-  .dp-day small{ font-size:9px; font-weight:700; color:#D23B30; max-width:44px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .dp-day small{ font-size:8.5px; font-weight:700; color:#D23B30; max-width:38px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .dp-day.leave{ background:#FDECEA; }
   .dp-day.today{ border-color:#8A807C; }
   .dp-day.earliest{ box-shadow:inset 0 0 0 2px #2E8B72; }
   .dp-day.sel{ background:var(--accent); color:#fff !important; }
   .dp-day.sel small{ color:#fff; }
   .dp-day:disabled{ cursor:default; opacity:.35; background:none; }
-  .dp-legend{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:8px; font-size:11.5px; color:var(--muted); }
+  .dp-legend{ display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:6px; font-size:11px; color:var(--muted); }
   .dp-legend i{ font-style:normal; font-weight:700; }
-  .dp-foot{ display:flex; justify-content:space-between; gap:8px; margin-top:8px; }
-  .dp-foot button{ font-size:12.5px; padding:6px 10px; background:none; border:1px solid var(--line); cursor:pointer; color:var(--ink); }
+  .dp-foot{ display:flex; justify-content:space-between; gap:8px; margin-top:6px; }
+  .dp-foot button{ font-size:12px; padding:5px 8px; background:none; border:1px solid var(--line); cursor:pointer; color:var(--ink); }
   .due-hint{ font-size:12px; color:var(--muted); line-height:1.7; margin:-6px 0 12px; }
   .due-hint.active{ background:var(--accent-soft); color:var(--accent-dark); padding:8px 10px; border-radius:4px; }
   .due-hint.too-early{ background:#FCE4E4; color:var(--danger); border:1px solid #E7A3A3; }
@@ -2853,7 +2853,7 @@
   // 病歷號：純數字且不足 8 碼時前面補 0
   // ---- 系統版本檢查：GitHub 上有新版時提示重新整理 ----
   // 每次修改系統都要更新這個版本號
-  const APP_VERSION = '2026-12-29b';
+  const APP_VERSION = '2026-12-29c';
   document.querySelectorAll('.app-ver').forEach(e => { e.textContent = APP_VERSION; });
   (function setupVersionCheck(){
     if(!/^https?:/.test(location.protocol)) return; // 本機檔案不檢查
@@ -3351,8 +3351,20 @@
     function open(){
       const base = input.value || (earliestDueInfo() || {}).earliest || todayISO();
       view = { y: +base.slice(0, 4), m: +base.slice(5, 7) - 1 };
-      render(); box.hidden = false;
+      render(); box.hidden = false; place();
     }
+    // 依畫面空間決定往下或往上展開，避免被下方擋住
+    function place(){
+      if(box.hidden) return;
+      const r = input.getBoundingClientRect(), h = box.offsetHeight, w = box.offsetWidth;
+      const below = window.innerHeight - r.bottom - 8, above = r.top - 8;
+      let top = (below >= h || below >= above) ? r.bottom + 4 : r.top - h - 4;
+      top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+      box.style.top = top + 'px'; box.style.left = left + 'px';
+    }
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
     function close(){ box.hidden = true; }
     function pick(v){
       input.value = v;
@@ -3365,7 +3377,7 @@
     box.addEventListener('click', e => {
       e.stopPropagation(); // 換月份時按鈕會被重畫，避免被當成點到外面而關閉
       const b = e.target.closest('button'); if(!b) return;
-      if(b.dataset.nav){ view.m += +b.dataset.nav; if(view.m < 0){ view.m = 11; view.y--; } if(view.m > 11){ view.m = 0; view.y++; } render(); return; }
+      if(b.dataset.nav){ view.m += +b.dataset.nav; if(view.m < 0){ view.m = 11; view.y--; } if(view.m > 11){ view.m = 0; view.y++; } render(); place(); return; }
       if(b.dataset.act === 'clear'){ pick(''); return; }
       if(b.dataset.act === 'earliest'){ const info = earliestDueInfo(); if(info) pick(info.earliest); return; }
       if(b.dataset.d && !b.disabled) pick(b.dataset.d);
