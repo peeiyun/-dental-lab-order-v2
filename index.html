@@ -436,6 +436,32 @@
     padding:7px 10px; border:1px solid var(--line); border-radius:8px; outline:none; color:var(--ink);
   }
   .due-date-input:focus{ border-color:var(--accent); }
+  .due-wrap{ position:relative; display:inline-block; }
+  .due-date-input{ width:170px; cursor:pointer; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A807C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") no-repeat right 10px center; padding-right:34px !important; }
+  .due-picker{ position:absolute; z-index:500; top:calc(100% - 6px); left:0; width:330px; background:#fff; border:1px solid #CFC5C1; box-shadow:0 8px 24px rgba(0,0,0,.14); padding:12px 12px 10px; font-size:13.5px; }
+  .due-picker[hidden]{ display:none; }
+  .dp-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .dp-head b{ font-size:15px; }
+  .dp-head button{ background:none; border:1px solid var(--line); width:34px; height:30px; padding:0; font-size:16px; cursor:pointer; color:var(--ink); }
+  .dp-grid{ display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; }
+  .dp-wd{ text-align:center; font-size:12px; color:var(--muted); padding:4px 0; font-weight:700; }
+  .dp-wd.we{ color:#D23B30; }
+  .dp-day{ position:relative; height:40px; border:1px solid transparent; background:none; cursor:pointer; font-size:14px; color:var(--ink); padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; }
+  .dp-day:hover{ background:#F6EFED; }
+  .dp-day.other{ color:#C6BEBB; }
+  .dp-day.off{ color:#D23B30; font-weight:700; }
+  .dp-day.other.off{ color:#EBA9A3; }
+  .dp-day small{ font-size:9px; font-weight:700; color:#D23B30; max-width:44px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .dp-day.leave{ background:#FDECEA; }
+  .dp-day.today{ border-color:#8A807C; }
+  .dp-day.earliest{ box-shadow:inset 0 0 0 2px #2E8B72; }
+  .dp-day.sel{ background:var(--accent); color:#fff !important; }
+  .dp-day.sel small{ color:#fff; }
+  .dp-day:disabled{ cursor:default; opacity:.35; background:none; }
+  .dp-legend{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:8px; font-size:11.5px; color:var(--muted); }
+  .dp-legend i{ font-style:normal; font-weight:700; }
+  .dp-foot{ display:flex; justify-content:space-between; gap:8px; margin-top:8px; }
+  .dp-foot button{ font-size:12.5px; padding:6px 10px; background:none; border:1px solid var(--line); cursor:pointer; color:var(--ink); }
   .due-hint{ font-size:12px; color:var(--muted); line-height:1.7; margin:-6px 0 12px; }
   .due-hint.active{ background:var(--accent-soft); color:var(--accent-dark); padding:8px 10px; border-radius:4px; }
   .due-hint.too-early{ background:#FCE4E4; color:var(--danger); border:1px solid #E7A3A3; }
@@ -1775,7 +1801,10 @@
       <div class="section">
         <h2>交待事項</h2>
         <label class="due-date-label">完成日 <span class="req-star">*</span></label>
-        <input type="date" data-key="dueDate" class="due-date-input" />
+        <div class="due-wrap">
+          <input type="text" data-key="dueDate" class="due-date-input" id="dueDateInput" readonly inputmode="none" placeholder="點選完成日" autocomplete="off" />
+          <div class="due-picker" id="duePicker" role="dialog" aria-label="選擇完成日" hidden></div>
+        </div>
         <div class="due-hint" id="dueDateHint"></div>
         <textarea class="notes" data-key="notes" placeholder="請輸入交待事項…"></textarea>
       </div>
@@ -2820,7 +2849,7 @@
   // 病歷號：純數字且不足 8 碼時前面補 0
   // ---- 系統版本檢查：GitHub 上有新版時提示重新整理 ----
   // 每次修改系統都要更新這個版本號
-  const APP_VERSION = '2026-12-10c';
+  const APP_VERSION = '2026-12-29a';
   document.querySelectorAll('.app-ver').forEach(e => { e.textContent = APP_VERSION; });
   (function setupVersionCheck(){
     if(!/^https?:/.test(location.protocol)) return; // 本機檔案不檢查
@@ -3221,6 +3250,56 @@
     return { days, reasons, teeth, earliest, start };
   }
 
+  // ---- 完成日選擇器：休假日（週末、國定假日、技師休假）以紅字標示 ----
+  (function setupDuePicker(){
+    const input = document.getElementById('dueDateInput'), box = document.getElementById('duePicker');
+    if(!input || !box) return;
+    let view = null; // {y, m}
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    function render(){
+      const today = todayISO(), sel = input.value, info = earliestDueInfo();
+      const recv = (document.getElementById('f_receiveDate') || {}).value || today;
+      const first = new Date(view.y, view.m, 1), start = new Date(first); start.setDate(1 - first.getDay());
+      let cells = '';
+      for(let i = 0; i < 42; i++){
+        const d = new Date(start); d.setDate(start.getDate() + i);
+        const ds = iso(d), off = isOffDay(ds), leave = holidaySet.has(ds), gov = govCalendar[ds];
+        const label = leave ? '休假' : (off && gov && gov.off && gov.name && !isMakeupHoliday(ds) ? gov.name : '');
+        const cls = ['dp-day', d.getMonth() !== view.m ? 'other' : '', off ? 'off' : '', leave ? 'leave' : '', ds === today ? 'today' : '',
+          info && ds === info.earliest ? 'earliest' : '', ds === sel ? 'sel' : ''].filter(Boolean).join(' ');
+        const title = [label, off && !label ? '休息日' : '', info && ds === info.earliest ? '最早完成日' : ''].filter(Boolean).join('・');
+        cells += `<button type="button" class="${cls}" data-d="${ds}" ${ds <= recv ? 'disabled' : ''} title="${esc(title)}">${d.getDate()}${label ? `<small>${esc(label)}</small>` : ''}</button>`;
+      }
+      box.innerHTML = `<div class="dp-head"><button type="button" data-nav="-1" aria-label="上個月">‹</button><b>${view.y} 年 ${view.m + 1} 月</b><button type="button" data-nav="1" aria-label="下個月">›</button></div>
+        <div class="dp-grid">${['日','一','二','三','四','五','六'].map((w, i) => `<div class="dp-wd${i === 0 || i === 6 ? ' we' : ''}">${w}</div>`).join('')}${cells}</div>
+        <div class="dp-legend"><span><i style="color:#D23B30">紅字</i> 週末／國定假日／技師休假（不算工作天）</span>${info ? '<span><i style="color:#2E8B72">綠框</i> 最早完成日</span>' : ''}</div>
+        <div class="dp-foot"><button type="button" data-act="clear">清除</button>${info ? `<button type="button" data-act="earliest">選最早完成日（${info.earliest.slice(5).replace('-', '/')}）</button>` : ''}</div>`;
+    }
+    function open(){
+      const base = input.value || (earliestDueInfo() || {}).earliest || todayISO();
+      view = { y: +base.slice(0, 4), m: +base.slice(5, 7) - 1 };
+      render(); box.hidden = false;
+    }
+    function close(){ box.hidden = true; }
+    function pick(v){
+      input.value = v;
+      input.dispatchEvent(new Event('input', { bubbles:true }));
+      input.dispatchEvent(new Event('change', { bubbles:true }));
+      close();
+    }
+    input.addEventListener('click', () => box.hidden ? open() : close());
+    input.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } else if(e.key === 'Escape') close(); });
+    box.addEventListener('click', e => {
+      e.stopPropagation(); // 換月份時按鈕會被重畫，避免被當成點到外面而關閉
+      const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.nav){ view.m += +b.dataset.nav; if(view.m < 0){ view.m = 11; view.y--; } if(view.m > 11){ view.m = 0; view.y++; } render(); return; }
+      if(b.dataset.act === 'clear'){ pick(''); return; }
+      if(b.dataset.act === 'earliest'){ const info = earliestDueInfo(); if(info) pick(info.earliest); return; }
+      if(b.dataset.d && !b.disabled) pick(b.dataset.d);
+    });
+    document.addEventListener('click', e => { if(!box.hidden && !e.target.closest('.due-wrap')) close(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && !box.hidden) close(); });
+  })();
   function refreshDueDateHint(){
     const hint = document.getElementById('dueDateHint');
     const input = document.querySelector('[data-key="dueDate"]');
